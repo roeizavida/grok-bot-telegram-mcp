@@ -39,33 +39,27 @@ The configuration is validated at startup; a problem is printed to stderr and th
 
 ## Add it to Grok Bot
 
-In Grok Bot, add a custom MCP server that runs over stdio with:
+Grok Bot's **Add a custom connector** dialog has no field for environment variables, so the variables are passed through the `env` command, which sets them and then starts `uvx`. Fill the dialog like this:
 
-- **Command:** `uvx`
-- **Arguments:** `--from git+https://github.com/roeizavida/grok-bot-telegram-mcp grok-bot-telegram-mcp`
-- **Environment:** the variables above
+- **Name:** `telegram-channels`
+- **Type:** `Command`
+- **Command:** `env`
+- **Arguments:** one value per field, in this order:
+  1. `TELEGRAM_BOT_TOKEN=123456:ABC...`
+  2. `TELEGRAM_CHANNEL_IDS=-1001111111111,-1002222222222`
+  3. `TELEGRAM_CHANNEL_NAMES=-1001111111111=News,-1002222222222=Alerts` (optional)
+  4. `uvx`
+  5. `--from`
+  6. `git+https://github.com/roeizavida/grok-bot-telegram-mcp`
+  7. `grok-bot-telegram-mcp`
 
-As a JSON config this looks like:
+Add any other variable from the table above (`TZ_NAME`, `MAX_TEXT_CHARS`) the same way, before the `uvx` argument.
 
-```json
-{
-  "mcpServers": {
-    "telegram-channels": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/roeizavida/grok-bot-telegram-mcp",
-        "grok-bot-telegram-mcp"
-      ],
-      "env": {
-        "TELEGRAM_BOT_TOKEN": "123456:ABC...",
-        "TELEGRAM_CHANNEL_IDS": "-1001111111111,-1002222222222",
-        "TELEGRAM_CHANNEL_NAMES": "-1001111111111=News,-1002222222222=Alerts"
-      }
-    }
-  }
-}
-```
+Because the token is part of the argument list, anything that can read the process list on the machine running the connector can see it. Use a bot that is used only for this server, and revoke the token in @BotFather (`/revoke`) if it leaks.
+
+After adding the connector, ask Grok Bot to run `health_check` to confirm the token, the webhook state and the bot's admin status in each channel.
+
+If your MCP client has a separate environment-variables field, use it instead: set **Command** to `uvx`, put `--from`, the repository URL and `grok-bot-telegram-mcp` as the arguments, and enter the variables there.
 
 ## Tools
 
